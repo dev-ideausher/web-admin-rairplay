@@ -1,6 +1,7 @@
 import { Nunito_Sans, Quicksand } from "next/font/google";
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
+import AuthListener from "@/Components/AuthListener";
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
           ${nunitoSans.variable} antialiased`}
       >
         {children}
+        <AuthListener />
         <ToastContainer position="top-right" />
       </body>
     </html>

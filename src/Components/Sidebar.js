@@ -12,6 +12,8 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 import { removeToken } from "../../Auth/userCookies";
+import { signOut } from "firebase/auth";
+import { auth } from "@/services/firebase/firebase";
 
 const navItems = [
   { label: "Home", icon: House, path: "/dashBoard" },
@@ -28,6 +30,15 @@ const navItems = [
 const Sidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } finally {
+      removeToken();
+      router.push("/");
+    }
+  };
 
   return (
     <div className="flex flex-col bg-primary pt-10 px-4 h-full shadow-lg gap-8">
@@ -79,10 +90,7 @@ const Sidebar = () => {
           );
         })}
         <div
-          onClick={() => {
-            router.push("/");
-            removeToken();
-          }}
+          onClick={handleLogout}
           className="flex flex-row gap-3 items-center group cursor-pointer transform transition-all duration-300 ease-in-out 
                     hover:scale-105 hover:shadow-2xl hover:bg-primary/90 "
         >

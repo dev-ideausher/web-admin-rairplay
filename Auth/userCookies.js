@@ -41,8 +41,9 @@ export const getToken = () => {
 };
 
 export const setToken = (token, expiryHours = 24) => {
-  // Set expiry time based on hours provided (default 24 hours)
-  const expiryTime = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
+  const expiryTime = expiryHours instanceof Date
+    ? expiryHours
+    : new Date(Date.now() + expiryHours * 60 * 60 * 1000);
   
   cookies.set(
     "RairPlayCookie",

@@ -17,9 +17,15 @@ export const responseValidator = async (
           toastId: "API-error-session-expired",
         }
       );
-      return { status: true, code: 204 };
+      return { success: true, code: 204 };
     } else {
       const res = await response.json();
+      if (res?.success === false) {
+        toast.error(res?.message || "Request failed.", {
+          toastId: `API-Response-error${Math.random()}`,
+        });
+        return { success: false, code: response?.status, message: res?.message, data: res?.data };
+      }
 
       if (Array.isArray(res.data)) {
         if (isToaster) {
@@ -30,7 +36,7 @@ export const responseValidator = async (
             }
           );
         }
-        return { status: true, data: [...res.data] };
+        return { success: true, data: [...res.data] };
       } else if (typeof res.data === "object") {
         if (isToaster) {
           toast.success(
@@ -40,7 +46,7 @@ export const responseValidator = async (
             }
           );
         }
-        return { status: true, data: res.data };
+        return { success: true, data: res.data };
       } else if (typeof res.data === "string") {
         if (isToaster) {
           toast.success(
@@ -50,7 +56,7 @@ export const responseValidator = async (
             }
           );
         }
-        return { status: true, data: res.data };
+        return { success: true, data: res.data };
       } else {
         toast.error("response.data is neither an array nor an object", {
           toastId: `API-Response-error${Math.random()}`,
@@ -61,25 +67,25 @@ export const responseValidator = async (
     toast.error("Session Expired.", {
       toastId: "API-error-session-expired",
     });
-    return { status: false, code: 401, message: "Session Expired." };
+    return { success: false, code: 401, message: "Session Expired." };
   } else if (response?.status == 413) {
     toast.error("Media file which you attach is too large.", {
       toastId: "API-error-file-size-too-large",
     });
-    return { status: false, code: 413, message: "file-size-too-large" };
+    return { success: false, code: 413, message: "file-size-too-large" };
   } else if (response?.status >= 400 && response?.status < 500) {
     const res = await response.json();
     toast.error(res.message, {
       toastId: `API-400-error${Math.random()}`,
     });
-    return { status: false, code: 400, message: res };
+    return { success: false, code: 400, message: res };
   } else if (response?.status >= 500) {
     const res = await response.json();
     toast.error(res, {
       toastId: `API-500-error${Math.random()}`,
     });
     return {
-      status: false,
+      success: false,
       code: response?.status,
       message: "Encounter Server Side Error.",
     };
@@ -88,7 +94,7 @@ export const responseValidator = async (
       toastId: `API-unknown-error${Math.random()}`,
     });
     return {
-      status: false,
+      success: false,
       code: response?.status,
       message: "Something went wrong.",
     };
@@ -101,7 +107,7 @@ export const apiError = (e) => {
       toastId: `API-Timeout-error`,
     });
   }
-  return { status: false, message: e };
+  return { success: false, message: e };
 };
 
 export function useDebounce(value, delay = 1000) {

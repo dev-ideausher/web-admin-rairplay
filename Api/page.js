@@ -1,24 +1,18 @@
 import { getTokenFromCookie } from "../Auth/userCookies";
 import { apiError, responseValidator, url } from "./Helper/page";
 
-export const loginAdmin = async (email, p) => {
+export const loginAdmin = async (firebaseToken) => {
   const myHeaders = new Headers();
-  myHeaders.append("Content-Type", "application/json");
-
-  const raw = JSON.stringify({
-    email: email,
-    password: p,
-  });
+  myHeaders.append("Authorization", "Bearer " + firebaseToken);
 
   const requestOptions = {
     method: "POST",
     headers: myHeaders,
-    body: raw,
     redirect: "follow",
   };
 
   try {
-    const response = await fetch(url + `/api/auth/login`, requestOptions);
+    const response = await fetch(url + `/api/auth/login?type=admin`, requestOptions);
 
     return responseValidator(response);
   } catch (e) {
